@@ -1,0 +1,557 @@
+
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Information Gap 資訊差工作單生成器</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+  font-family: "Microsoft JhengHei", sans-serif;
+  background: #f1f5fb;
+  margin: 0;
+  padding: 25px;
+  color: #26344a;
+}
+
+.container {
+  max-width: 1000px;
+  margin: auto;
+}
+
+.panel {
+  background: white;
+  padding: 25px;
+  border-radius: 15px;
+  margin-bottom: 22px;
+  box-shadow: 0 4px 18px #00000010;
+}
+
+h1, h2 { color: #355caa; }
+
+p {
+  color: #65748b;
+  line-height: 1.8;
+}
+
+.back {
+  color: #426bb4;
+  text-decoration: none;
+}
+
+label {
+  display: block;
+  font-weight: bold;
+  margin-top: 17px;
+}
+
+input, select, textarea {
+  width: 100%;
+  padding: 12px;
+  margin-top: 8px;
+  border: 1px solid #ccd5e3;
+  border-radius: 8px;
+  font-size: 15px;
+}
+
+textarea {
+  min-height: 80px;
+  resize: vertical;
+}
+
+button {
+  background: #426bb4;
+  color: white;
+  border: none;
+  padding: 12px 18px;
+  border-radius: 8px;
+  margin-top: 18px;
+  cursor: pointer;
+  font-size: 15px;
+}
+
+button:hover { background: #294c8d; }
+
+.secondary { background: #60758f; }
+.green { background: #27845c; }
+
+#result {
+  display: none;
+  margin-top: 20px;
+}
+
+.worksheet {
+  background: #fff;
+  border: 2px solid #dce4f0;
+  border-radius: 12px;
+  padding: 22px;
+  margin-top: 20px;
+  line-height: 1.8;
+}
+
+.worksheet h3 {
+  color: #355caa;
+  border-bottom: 2px solid #dce4f0;
+  padding-bottom: 10px;
+}
+
+.info {
+  background: #eef4ff;
+  padding: 12px;
+  border-radius: 8px;
+  margin: 12px 0;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 15px;
+}
+
+th, td {
+  border: 1px solid #cbd5e1;
+  padding: 10px;
+  text-align: left;
+}
+
+th { background: #edf2fa; }
+
+.answer { background: #f0f9f3; }
+
+@media print {
+  body { background: white; padding: 0; }
+  .no-print, .back { display: none !important; }
+  .container { max-width: 100%; }
+  .panel { box-shadow: none; padding: 5px; }
+  .worksheet {
+    border: 1px solid #999;
+    break-inside: avoid;
+  }
+  .worksheet + .worksheet {
+    break-before: page;
+  }
+  table { font-size: 12px; }
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<div class="panel no-print">
+<a class="back" href="index.html">← 返回系統首頁</a>
+
+<h1>🗣️ Information Gap 資訊差工作單生成器</h1>
+
+<p>
+透過兩位學生持有不同資訊的方式，
+設計華語口語互動活動。
+學生必須使用中文提問及回答，
+才能完成任務。
+</p>
+
+</div>
+
+<div class="panel no-print">
+
+<h2>一、活動基本資料</h2>
+
+<label>活動名稱</label>
+<input id="title" value="生活情境資訊差活動">
+
+<label>選擇教學情境</label>
+<select id="scene" onchange="updateScene()">
+<option value="restaurant">🍜 餐廳點餐</option>
+<option value="shopping">🛍️ 購物問價</option>
+<option value="directions">🚌 問路交通</option>
+<option value="schedule">📅 課程時間表</option>
+<option value="housing">🏠 租屋資訊</option>
+<option value="custom">✏️ 自訂情境</option>
+</select>
+
+<label>學生程度</label>
+<select id="level">
+<option>A1 初級</option>
+<option>A2 初級</option>
+<option>B1 中級</option>
+<option>B2 中級</option>
+</select>
+
+<label>活動時間</label>
+<select id="time">
+<option>10 分鐘</option>
+<option>15 分鐘</option>
+<option>20 分鐘</option>
+<option>30 分鐘</option>
+</select>
+
+<label>活動任務說明</label>
+<textarea id="task"></textarea>
+
+<label>教師額外要求</label>
+<textarea id="extra"
+placeholder="例如：要求學生至少互相提問五次，並使用完整句子回答。"></textarea>
+
+<button onclick="generate()">✨ 產生 A、B 工作單</button>
+
+</div>
+
+<div id="result">
+
+<div class="panel">
+<h2>二、學生 A 工作單</h2>
+<div id="sheetA" class="worksheet"></div>
+<button class="secondary no-print" onclick="copySheet('sheetA')">
+複製 A 工作單
+</button>
+</div>
+
+<div class="panel">
+<h2>三、學生 B 工作單</h2>
+<div id="sheetB" class="worksheet"></div>
+<button class="secondary no-print" onclick="copySheet('sheetB')">
+複製 B 工作單
+</button>
+</div>
+
+<div class="panel">
+<h2>四、教師版答案</h2>
+<div id="teacher" class="worksheet answer"></div>
+<button class="secondary no-print" onclick="copySheet('teacher')">
+複製教師版
+</button>
+</div>
+
+<div class="panel no-print">
+<h2>五、下載及列印</h2>
+<button class="green" onclick="window.print()">
+🖨️ 列印／另存 PDF
+</button>
+<button class="secondary" onclick="copyAll()">
+📋 複製全部教材
+</button>
+</div>
+
+</div>
+
+</div>
+
+<script>
+
+const scenarios = {
+
+restaurant: {
+task: "A、B 兩位學生一起完成餐廳菜單資訊表，找出每一道菜的名稱與價格。",
+items: [
+["牛肉麵","150 元"],
+["雞肉飯","90 元"],
+["水餃","100 元"],
+["珍珠奶茶","60 元"],
+["蛋花湯","45 元"]
+],
+questions: [
+"請問牛肉麵多少錢？",
+"請問雞肉飯多少錢？",
+"請問水餃多少錢？",
+"請問珍珠奶茶多少錢？",
+"請問蛋花湯多少錢？"
+]
+},
+
+shopping: {
+task: "A、B 兩位學生一起完成購物價格表，找出商品名稱與價格。",
+items: [
+["書包","500 元"],
+["雨傘","150 元"],
+["水壺","200 元"],
+["鉛筆盒","80 元"],
+["筆記本","50 元"]
+],
+questions: [
+"請問書包多少錢？",
+"請問雨傘多少錢？",
+"請問水壺多少錢？",
+"請問鉛筆盒多少錢？",
+"請問筆記本多少錢？"
+]
+},
+
+directions: {
+task: "A、B 兩位學生一起完成地點與交通方式表，找出每個地點應該搭乘的交通工具。",
+items: [
+["火車站","搭捷運"],
+["學校","坐公車"],
+["醫院","走路"],
+["夜市","搭公車"],
+["圖書館","騎腳踏車"]
+],
+questions: [
+"請問去火車站怎麼走？",
+"請問去學校搭什麼車？",
+"請問去醫院怎麼走？",
+"請問去夜市搭什麼車？",
+"請問去圖書館怎麼去？"
+]
+},
+
+schedule: {
+task: "A、B 兩位學生交換課程時間資訊，完成一週課程表。",
+items: [
+["星期一","上午九點"],
+["星期二","下午兩點"],
+["星期三","上午十點"],
+["星期四","下午三點"],
+["星期五","上午八點"]
+],
+questions: [
+"請問星期一幾點上課？",
+"請問星期二幾點上課？",
+"請問星期三幾點上課？",
+"請問星期四幾點上課？",
+"請問星期五幾點上課？"
+]
+},
+
+housing: {
+task: "A、B 兩位學生一起完成租屋資訊表，找出房間的租金及設備。",
+items: [
+["房間 A","每月八千元，有冷氣"],
+["房間 B","每月一萬元，有冰箱"],
+["房間 C","每月六千元，有洗衣機"],
+["房間 D","每月九千元，有書桌"],
+["房間 E","每月七千元，有床"]
+],
+questions: [
+"請問房間 A 一個月多少錢？",
+"請問房間 B 有什麼設備？",
+"請問房間 C 一個月多少錢？",
+"請問房間 D 有什麼設備？",
+"請問房間 E 一個月多少錢？"
+]
+},
+
+custom: {
+task: "請依照教師設定的情境，完成資訊交換任務。",
+items: [
+["資訊一","內容一"],
+["資訊二","內容二"],
+["資訊三","內容三"],
+["資訊四","內容四"],
+["資訊五","內容五"]
+],
+questions: [
+"請問資訊一是什麼？",
+"請問資訊二是什麼？",
+"請問資訊三是什麼？",
+"請問資訊四是什麼？",
+"請問資訊五是什麼？"
+]
+}
+
+};
+
+function updateScene() {
+  const scene = document.getElementById("scene").value;
+
+  document.getElementById("task").value =
+    scenarios[scene].task;
+}
+
+function escapeHTML(value) {
+  return String(value).replace(/[&<>"']/g, char => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  })[char]);
+}
+
+function generate() {
+
+  const title =
+    document.getElementById("title").value.trim();
+
+  const scene =
+    document.getElementById("scene").value;
+
+  const level =
+    document.getElementById("level").value;
+
+  const time =
+    document.getElementById("time").value;
+
+  const task =
+    document.getElementById("task").value.trim();
+
+  const extra =
+    document.getElementById("extra").value.trim();
+
+  if (!title || !task) {
+    alert("請填寫活動名稱及任務說明！");
+    return;
+  }
+
+  const data = scenarios[scene];
+
+  const makeTable = (person) => {
+
+    let html = `
+      <h3>${escapeHTML(title)}－學生 ${person}</h3>
+
+      <p><strong>程度：</strong>${escapeHTML(level)}</p>
+      <p><strong>活動時間：</strong>${escapeHTML(time)}</p>
+
+      <div class="info">
+        <strong>活動任務：</strong><br>
+        ${escapeHTML(task)}
+      </div>
+
+      <p><strong>活動規則：</strong></p>
+      <ol>
+        <li>請與同學合作完成表格。</li>
+        <li>不能直接看對方的工作單。</li>
+        <li>必須使用中文詢問及回答。</li>
+        <li>將問到的資訊填入空格。</li>
+      </ol>
+
+      <h3>資訊表</h3>
+
+      <table>
+      <tr><th>項目</th><th>你已知道的資訊</th><th>需要詢問的資訊</th></tr>
+    `;
+
+    data.items.forEach((item, index) => {
+
+      const known = person === "A" ? item[0] : item[1];
+      const unknown = person === "A" ? item[1] : item[0];
+
+      html += `
+        <tr>
+          <td>${index + 1}</td>
+          <td>${escapeHTML(known)}</td>
+          <td>
+            ${escapeHTML(unknown)}
+          </td>
+        </tr>
+      `;
+
+    });
+
+    html += `
+      </table>
+
+      <h3>中文提問句型參考</h3>
+      <div class="info">
+        1. 請問……？<br>
+        2. ……多少錢？<br>
+        3. ……在哪裡？<br>
+        4. ……怎麼去？<br>
+        5. 可以再說一次嗎？
+      </div>
+
+      <h3>完成後的任務</h3>
+      請和同學確認所有答案，並用完整中文句子分享結果。
+
+      <p><strong>教師補充：</strong>${escapeHTML(extra || "鼓勵學生使用完整句子進行問答。")}</p>
+    `;
+
+    return html;
+  };
+
+  document.getElementById("sheetA").innerHTML =
+    makeTable("A");
+
+  document.getElementById("sheetB").innerHTML =
+    makeTable("B");
+
+  let answerHTML = `
+    <h3>${escapeHTML(title)}－教師版答案</h3>
+    <p><strong>教學程度：</strong>${escapeHTML(level)}</p>
+    <p><strong>活動時間：</strong>${escapeHTML(time)}</p>
+    <p><strong>任務：</strong>${escapeHTML(task)}</p>
+    <table>
+    <tr><th>項目</th><th>正確答案</th><th>參考問句</th></tr>
+  `;
+
+  data.items.forEach((item, index) => {
+
+    answerHTML += `
+      <tr>
+        <td>${index + 1}</td>
+        <td>${escapeHTML(item[0])}：${escapeHTML(item[1])}</td>
+        <td>${escapeHTML(data.questions[index])}</td>
+      </tr>
+    `;
+
+  });
+
+  answerHTML += `
+    </table>
+    <h3>教學建議</h3>
+    <ol>
+      <li>先介紹本課相關生詞及句型。</li>
+      <li>將學生分成 A、B 兩人一組。</li>
+      <li>提醒學生不能偷看對方的資訊。</li>
+      <li>觀察學生是否能使用中文正確提問。</li>
+      <li>活動結束後，全班共同核對答案。</li>
+    </ol>
+    <p><strong>評量重點：</strong>提問能力、回答能力、詞彙運用及資訊確認能力。</p>
+  `;
+
+  document.getElementById("teacher").innerHTML =
+    answerHTML;
+
+  document.getElementById("result").style.display =
+    "block";
+
+  document.getElementById("result").scrollIntoView({
+    behavior: "smooth"
+  });
+
+}
+
+function getText(id) {
+  return document.getElementById(id).innerText;
+}
+
+async function copySheet(id) {
+
+  const content = getText(id);
+
+  try {
+    await navigator.clipboard.writeText(content);
+    alert("工作單已複製！");
+  } catch (error) {
+    alert("複製失敗，請手動選取文字。");
+  }
+
+}
+
+async function copyAll() {
+
+  const content =
+    getText("sheetA") + "\n\n" +
+    getText("sheetB") + "\n\n" +
+    getText("teacher");
+
+  try {
+    await navigator.clipboard.writeText(content);
+    alert("全部教材已複製！");
+  } catch (error) {
+    alert("複製失敗，請手動選取文字。");
+  }
+
+}
+
+updateScene();
+
+</script>
+
+</body>
+</html>
