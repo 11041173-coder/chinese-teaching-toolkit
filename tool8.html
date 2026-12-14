@@ -1,0 +1,327 @@
+
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>跨文化情境教學設計器</title>
+<style>
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 25px;
+  background: #f3f6fb;
+  color: #263445;
+  font-family: Arial, "Microsoft JhengHei", sans-serif;
+}
+.container {
+  max-width: 850px;
+  margin: auto;
+  padding: 30px;
+  background: white;
+  border-radius: 16px;
+  box-shadow: 0 4px 18px #00000010;
+}
+h1 { color: #315b91; }
+.subtitle { color: #68788c; line-height: 1.7; }
+label {
+  display: block;
+  margin-top: 16px;
+  font-weight: bold;
+}
+input, select, textarea {
+  width: 100%;
+  padding: 11px;
+  margin-top: 7px;
+  border: 1px solid #ccd5e0;
+  border-radius: 8px;
+  font-size: 15px;
+}
+textarea { min-height: 85px; }
+button {
+  border: 0;
+  border-radius: 8px;
+  padding: 12px 18px;
+  margin: 18px 8px 0 0;
+  background: #315b91;
+  color: white;
+  font-size: 15px;
+  cursor: pointer;
+}
+button:hover { background: #23436c; }
+.secondary { background: #68788c; }
+#result {
+  margin-top: 25px;
+  padding: 22px;
+  border: 1px solid #d9e2ed;
+  border-radius: 10px;
+  line-height: 1.9;
+}
+.card {
+  padding: 14px;
+  margin: 12px 0;
+  background: #f3f6fb;
+  border-radius: 8px;
+}
+@media print {
+  body { background: white; padding: 0; }
+  .container { box-shadow: none; }
+  .form-area, .buttons, .subtitle { display: none; }
+  #result { border: none; }
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+
+<h1>跨文化情境教學設計器</h1>
+
+<p class="subtitle">
+透過日常生活情境、文化比較與角色扮演，
+幫助華語學習者理解跨文化溝通方式，
+提升實際生活中的溝通能力。
+</p>
+
+<div class="form-area">
+
+<label>1. 教學情境</label>
+<select id="situation">
+<option>初次見面與自我介紹</option>
+<option>稱呼與打招呼</option>
+<option>餐廳點餐與用餐禮貌</option>
+<option>購物與討價還價</option>
+<option>拜訪朋友與送禮</option>
+<option>邀請與拒絕</option>
+<option>時間觀念與約會</option>
+<option>學校師生互動</option>
+<option>職場溝通</option>
+<option>自訂情境</option>
+</select>
+
+<label>2. 學生程度</label>
+<select id="level">
+<option>A1 初級入門</option>
+<option selected>A2 初級</option>
+<option>B1 中級</option>
+<option>B2 中高級</option>
+</select>
+
+<label>3. 學生母語或文化背景</label>
+<input id="culture" placeholder="例如：越南語背景、英文背景、日本文化背景">
+
+<label>4. 教學時間</label>
+<select id="time">
+<option>15 分鐘</option>
+<option selected>30 分鐘</option>
+<option>45 分鐘</option>
+<option>60 分鐘</option>
+</select>
+
+<label>5. 教學目標</label>
+<textarea id="goal" placeholder="例如：學習如何在台灣餐廳禮貌地向服務人員點餐。"></textarea>
+
+<label>6. 自訂情境（選填）</label>
+<textarea id="custom" placeholder="例如：學生第一次到台灣朋友家作客，不知道是否需要帶禮物。"></textarea>
+
+<label>7. 教師補充需求（選填）</label>
+<textarea id="notes" placeholder="例如：希望加入角色扮演，並比較台灣與越南的生活習慣。"></textarea>
+
+<button onclick="generate()">產生教學設計</button>
+<button class="secondary" onclick="copyPrompt()">複製 AI 教學提示詞</button>
+
+</div>
+
+<div id="result">
+<p>請填寫教學資料，再按「產生教學設計」。</p>
+</div>
+
+<div class="buttons">
+<button onclick="window.print()">列印／儲存 PDF</button>
+<button class="secondary" onclick="copyResult()">複製教學設計</button>
+</div>
+
+</div>
+
+<script>
+let currentResult = "";
+
+function safe(value) {
+  return String(value).replace(/[&<>"']/g, function(c) {
+    return {
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#39;"
+    }[c];
+  });
+}
+
+function getData() {
+  return {
+    situation: document.getElementById("situation").value,
+    level: document.getElementById("level").value,
+    culture: document.getElementById("culture").value.trim(),
+    time: document.getElementById("time").value,
+    goal: document.getElementById("goal").value.trim(),
+    custom: document.getElementById("custom").value.trim(),
+    notes: document.getElementById("notes").value.trim()
+  };
+}
+
+function generate() {
+  const d = getData();
+
+  const situation = d.situation === "自訂情境" && d.custom
+    ? d.custom
+    : d.situation;
+
+  if (!d.culture) {
+    alert("請輸入學生母語或文化背景！");
+    return;
+  }
+
+  const html = `
+    <h2>跨文化情境教學設計</h2>
+
+    <div class="card">
+      <h3>一、教學基本資料</h3>
+      <p><strong>情境：</strong>${safe(situation)}</p>
+      <p><strong>學生程度：</strong>${safe(d.level)}</p>
+      <p><strong>學生文化背景：</strong>${safe(d.culture)}</p>
+      <p><strong>教學時間：</strong>${safe(d.time)}</p>
+      <p><strong>教學目標：</strong>${safe(d.goal || "培養跨文化溝通能力。")}</p>
+    </div>
+
+    <h3>二、文化觀察</h3>
+    <div class="card">
+      <p>1. 在這個情境中，台灣人可能會怎麼做？</p>
+      <p>2. 學生熟悉的文化中，可能有哪些不同的做法？</p>
+      <p>3. 不同做法背後可能有哪些生活習慣或溝通考量？</p>
+      <p>4. 如何避免因文化差異而產生誤會？</p>
+    </div>
+
+    <h3>三、情境對話任務</h3>
+    <div class="card">
+      <p><strong>角色 A：</strong>台灣情境中的溝通對象。</p>
+      <p><strong>角色 B：</strong>華語學習者。</p>
+      <p>請學生依照情境進行對話，練習合適的詞彙、句型與禮貌表達。</p>
+      <p>對話內容與自然用語，請教師依照情境補充。</p>
+    </div>
+
+    <h3>四、角色扮演活動</h3>
+    <div class="card">
+      <p>1. 兩人一組，分配不同角色。</p>
+      <p>2. 根據情境完成一段對話。</p>
+      <p>3. 交換角色，再次進行練習。</p>
+      <p>4. 比較兩次表達方式的差異。</p>
+    </div>
+
+    <h3>五、跨文化討論問題</h3>
+    <div class="card">
+      <p>1. 你的文化中通常會怎麼處理這種情況？</p>
+      <p>2. 你覺得哪一種表達方式比較自然？為什麼？</p>
+      <p>3. 如果不確定對方的文化習慣，你可以怎麼詢問？</p>
+      <p>4. 你曾經遇過類似的跨文化經驗嗎？</p>
+    </div>
+
+    <h3>六、教師補充需求</h3>
+    <p>${safe(d.notes || "依照學生背景與課堂反應調整活動。")}</p>
+
+    <hr>
+    <p><em>文化比較提醒：文化內部存在個人、世代與情境差異，
+    不應把某一種行為說成所有人的固定習慣。</em></p>
+  `;
+
+  currentResult = html;
+  document.getElementById("result").innerHTML = html;
+}
+
+function makePrompt() {
+  const d = getData();
+
+  if (!d.culture) {
+    alert("請先輸入學生母語或文化背景！");
+    return "";
+  }
+
+  const situation = d.situation === "自訂情境" && d.custom
+    ? d.custom
+    : d.situation;
+
+  return `你是一位專業的華語教師及跨文化溝通教學設計者。
+
+請設計一份適合華語第二語言學習者的跨文化教學活動。
+
+教學情境：${situation}
+學生程度：${d.level}
+學生母語或文化背景：${d.culture}
+教學時間：${d.time}
+教學目標：${d.goal || "培養跨文化溝通能力"}
+自訂情境：${d.custom || "無"}
+教師補充需求：${d.notes || "無"}
+
+請提供以下內容：
+
+一、教學目標
+列出語言目標及跨文化溝通目標。
+
+二、情境介紹
+說明情境與學習者可能遇到的溝通困難。
+
+三、文化比較
+比較台灣常見情境與學生熟悉的文化經驗。
+注意文化內部差異，不要將任何文化刻板化。
+若缺乏可靠資料，請標示需要教師查證。
+
+四、實用華語
+提供適合指定程度的詞彙、句型及禮貌表達。
+
+五、情境對話
+設計自然的雙人對話，並標示角色。
+
+六、課堂活動
+設計角色扮演、小組討論及反思活動。
+
+七、討論問題
+提供至少五個適合學生程度的問題。
+
+八、教師參考資料
+提供活動流程、可能的學生回答及教學提醒。
+
+請使用繁體中文，內容具體、自然，並符合指定教學時間。`;
+}
+
+async function copyPrompt() {
+  const prompt = makePrompt();
+  if (!prompt) return;
+
+  try {
+    await navigator.clipboard.writeText(prompt);
+    alert("AI 教學提示詞已複製！");
+  } catch (e) {
+    alert("複製失敗，請手動複製。");
+  }
+}
+
+async function copyResult() {
+  if (!currentResult) {
+    alert("請先產生教學設計！");
+    return;
+  }
+
+  const temp = document.createElement("div");
+  temp.innerHTML = currentResult;
+
+  try {
+    await navigator.clipboard.writeText(temp.innerText);
+    alert("教學設計已複製！");
+  } catch (e) {
+    alert("複製失敗，請使用列印功能。");
+  }
+}
+</script>
+
+</body>
+</html>
