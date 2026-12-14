@@ -1,0 +1,322 @@
+
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>漢字部件與形近字學習工具</title>
+<style>
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 25px;
+  background: #f3f6fb;
+  color: #263445;
+  font-family: Arial, "Microsoft JhengHei", sans-serif;
+}
+.container {
+  max-width: 850px;
+  margin: auto;
+  padding: 30px;
+  background: white;
+  border-radius: 16px;
+  box-shadow: 0 4px 18px #00000010;
+}
+h1 { color: #315b91; }
+.subtitle { color: #68788c; line-height: 1.7; }
+label {
+  display: block;
+  margin-top: 16px;
+  font-weight: bold;
+}
+input, select, textarea {
+  width: 100%;
+  padding: 11px;
+  margin-top: 7px;
+  border: 1px solid #ccd5e0;
+  border-radius: 8px;
+  font-size: 15px;
+}
+textarea { min-height: 80px; }
+button {
+  border: 0;
+  border-radius: 8px;
+  padding: 12px 18px;
+  margin: 18px 8px 0 0;
+  background: #315b91;
+  color: white;
+  font-size: 15px;
+  cursor: pointer;
+}
+button:hover { background: #23436c; }
+.secondary { background: #68788c; }
+#result {
+  margin-top: 25px;
+  padding: 22px;
+  border: 1px solid #d9e2ed;
+  border-radius: 10px;
+  line-height: 1.9;
+}
+.character {
+  font-size: 48px;
+  color: #315b91;
+  font-weight: bold;
+}
+.card {
+  padding: 12px;
+  margin: 10px 0;
+  background: #f3f6fb;
+  border-radius: 8px;
+}
+@media print {
+  body { background: white; padding: 0; }
+  .container { box-shadow: none; }
+  .form-area, .buttons, .subtitle { display: none; }
+  #result { border: none; }
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+<h1>漢字部件與形近字學習工具</h1>
+
+<p class="subtitle">
+透過漢字部件、字義比較與形近字辨識，
+幫助華語學習者理解漢字結構並減少混淆。
+</p>
+
+<div class="form-area">
+
+<label>1. 教學漢字</label>
+<input id="character" maxlength="2" placeholder="例如：晴">
+
+<label>2. 漢字拼音</label>
+<input id="pinyin" placeholder="例如：qíng">
+
+<label>3. 漢字意思</label>
+<input id="meaning" placeholder="例如：天氣沒有雲或雲很少">
+
+<label>4. 學生程度</label>
+<select id="level">
+<option>A1 初級入門</option>
+<option selected>A2 初級</option>
+<option>B1 中級</option>
+<option>B2 中高級</option>
+</select>
+
+<label>5. 學生母語（選填）</label>
+<input id="language" placeholder="例如：越南語、英文、日語">
+
+<label>6. 容易混淆的形近字（選填）</label>
+<input id="similar" placeholder="例如：睛、清、請">
+
+<label>7. 教師補充說明（選填）</label>
+<textarea id="notes" placeholder="例如：學生容易把晴和睛混淆，希望加強比較。"></textarea>
+
+<button onclick="generate()">產生漢字學習內容</button>
+<button class="secondary" onclick="copyPrompt()">複製 AI 教學提示詞</button>
+
+</div>
+
+<div id="result">
+<p>請輸入漢字資料，再按「產生漢字學習內容」。</p>
+</div>
+
+<div class="buttons">
+<button onclick="window.print()">列印／儲存 PDF</button>
+<button class="secondary" onclick="copyResult()">複製學習內容</button>
+</div>
+</div>
+
+<script>
+let currentText = "";
+
+function safe(value) {
+  return String(value).replace(/[&<>"']/g, function(c) {
+    return {
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#39;"
+    }[c];
+  });
+}
+
+function getData() {
+  return {
+    character: document.getElementById("character").value.trim(),
+    pinyin: document.getElementById("pinyin").value.trim(),
+    meaning: document.getElementById("meaning").value.trim(),
+    level: document.getElementById("level").value,
+    language: document.getElementById("language").value.trim(),
+    similar: document.getElementById("similar").value.trim(),
+    notes: document.getElementById("notes").value.trim()
+  };
+}
+
+function generate() {
+  const d = getData();
+
+  if (!d.character) {
+    alert("請輸入教學漢字！");
+    return;
+  }
+
+  const chars = Array.from(d.character);
+  const similarChars = Array.from(d.similar).filter(Boolean);
+
+  let similarHTML = "";
+
+  if (similarChars.length > 0) {
+    similarHTML = similarChars.map((c, i) => `
+      <div class="card">
+        <strong>形近字 ${i + 1}：</strong>
+        <span class="character">${safe(c)}</span>
+        <p>請查詢此字的拼音、意思、部件與例詞。</p>
+      </div>
+    `).join("");
+  } else {
+    similarHTML = `
+      <div class="card">
+        尚未輸入形近字。可請 AI 協助尋找容易混淆的漢字。
+      </div>`;
+  }
+
+  const html = `
+    <h2>漢字學習卡</h2>
+
+    <div class="card">
+      <div class="character">${safe(d.character)}</div>
+      <p><strong>拼音：</strong>${safe(d.pinyin || "請補充")}</p>
+      <p><strong>意思：</strong>${safe(d.meaning || "請補充")}</p>
+      <p><strong>程度：</strong>${safe(d.level)}</p>
+    </div>
+
+    <h3>一、漢字部件觀察</h3>
+    <p>請觀察「${safe(d.character)}」的字形，
+    找出其中的部件、位置與可能的意義或功能。</p>
+    <div class="card">
+      <strong>觀察問題：</strong>
+      <ol>
+        <li>這個漢字可以分成哪些部件？</li>
+        <li>哪個部件可能提示字義？</li>
+        <li>哪個部件可能提示讀音？</li>
+        <li>這個字可以如何幫助自己記憶？</li>
+      </ol>
+    </div>
+
+    <h3>二、形近字比較</h3>
+    ${similarHTML}
+
+    <h3>三、漢字辨識練習</h3>
+    <div class="card">
+      1. 請寫出「${safe(d.character)}」的拼音：____________
+      <p>2. 請寫出「${safe(d.character)}」的意思：____________</p>
+      <p>3. 請寫出一個包含「${safe(d.character)}」的詞語：____________</p>
+      <p>4. 請說明「${safe(d.character)}」與形近字的差異：____________</p>
+    </div>
+
+    <h3>四、教師提醒</h3>
+    <p>${safe(d.notes || "請依照學生程度補充容易混淆的字形與字義。")}</p>
+    <p><strong>學生程度：</strong>${safe(d.level)}</p>
+    <p><strong>學生母語：</strong>${safe(d.language || "未指定")}</p>
+
+    <hr>
+    <p><em>注意：部件分析與形近字的字義、讀音需要教師查證，
+    不應只根據字形推測。</em></p>
+  `;
+
+  currentText = html;
+  document.getElementById("result").innerHTML = html;
+}
+
+function makePrompt() {
+  const d = getData();
+
+  if (!d.character) {
+    alert("請先輸入教學漢字！");
+    return "";
+  }
+
+  return `你是一位專業的華語文教師及漢字教學設計者。
+
+請針對以下漢字設計一份適合第二語言學習者的漢字教學材料。
+
+教學漢字：${d.character}
+拼音：${d.pinyin || "請協助確認"}
+字義：${d.meaning || "請協助確認"}
+學生程度：${d.level}
+學生母語：${d.language || "未指定"}
+容易混淆的形近字：${d.similar || "請協助尋找"}
+教師補充：${d.notes || "無"}
+
+請依照以下順序設計：
+
+一、漢字基本資料
+1. 正確拼音及聲調。
+2. 常見字義。
+3. 常用詞語及例句。
+
+二、漢字部件分析
+1. 說明漢字的結構。
+2. 分析可辨識的部件。
+3. 說明部件的意義或功能。
+4. 不要把不可靠的字源推測當成事實。
+
+三、形近字比較
+1. 比較字形差異。
+2. 比較讀音與字義。
+3. 提供常用詞語。
+4. 說明學生容易混淆的原因。
+
+四、學生練習
+1. 漢字辨識題。
+2. 選擇題。
+3. 填空題。
+4. 造詞與造句。
+
+五、教師參考答案
+提供正確答案與簡短解析。
+
+要求：
+- 使用繁體中文。
+- 符合指定華語程度。
+- 例句自然且貼近生活。
+- 區分字形、字音、字義。
+- 若資料不確定，請明確標示並提醒教師查證。`;
+}
+
+async function copyPrompt() {
+  const prompt = makePrompt();
+  if (!prompt) return;
+
+  try {
+    await navigator.clipboard.writeText(prompt);
+    alert("AI 教學提示詞已複製！");
+  } catch (e) {
+    alert("複製失敗，請手動複製。");
+  }
+}
+
+async function copyResult() {
+  if (!currentText) {
+    alert("請先產生學習內容！");
+    return;
+  }
+
+  const temp = document.createElement("div");
+  temp.innerHTML = currentText;
+
+  try {
+    await navigator.clipboard.writeText(temp.innerText);
+    alert("學習內容已複製！");
+  } catch (e) {
+    alert("複製失敗，請使用列印功能。");
+  }
+}
+</script>
+
+</body>
+</html>
