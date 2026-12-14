@@ -1,0 +1,311 @@
+
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>生詞示意圖片與影片生成器</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  font-family: "Microsoft JhengHei", sans-serif;
+  background: #f1f5fb;
+  margin: 0;
+  padding: 25px;
+  color: #26344a;
+}
+
+.container {
+  max-width: 800px;
+  margin: auto;
+  background: white;
+  padding: 30px;
+  border-radius: 16px;
+  box-shadow: 0 4px 20px #00000010;
+}
+
+h1 {
+  color: #355caa;
+}
+
+.subtitle {
+  color: #68758a;
+  line-height: 1.8;
+}
+
+label {
+  display: block;
+  margin-top: 18px;
+  font-weight: bold;
+}
+
+input, select, textarea {
+  width: 100%;
+  padding: 12px;
+  margin-top: 8px;
+  border: 1px solid #ccd5e3;
+  border-radius: 8px;
+  font-size: 15px;
+}
+
+textarea {
+  min-height: 90px;
+  resize: vertical;
+}
+
+button {
+  background: #426bb4;
+  color: white;
+  border: none;
+  padding: 13px 20px;
+  border-radius: 8px;
+  margin-top: 20px;
+  cursor: pointer;
+  font-size: 16px;
+}
+
+button:hover {
+  background: #294c8d;
+}
+
+.secondary {
+  background: #60758f;
+}
+
+#result {
+  background: #f3f6fb;
+  padding: 20px;
+  margin-top: 20px;
+  border-radius: 10px;
+  white-space: pre-wrap;
+  line-height: 1.8;
+  overflow-wrap: anywhere;
+}
+
+.back {
+  color: #426bb4;
+  text-decoration: none;
+}
+
+.tip {
+  background: #eef4ff;
+  padding: 12px;
+  border-radius: 8px;
+  margin-top: 15px;
+  font-size: 14px;
+  line-height: 1.7;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<a class="back" href="index.html">← 返回首頁</a>
+
+<h1>🎨 生詞示意圖片／影片生成器</h1>
+
+<p class="subtitle">
+將華語生詞轉換成 AI 圖片或影片生成提示詞，
+協助教師快速製作視覺化教學教材。
+</p>
+
+<div class="tip">
+💡 使用方式：輸入生詞、選擇視覺風格，
+按下產生提示詞，再複製到 AI 圖片或影片生成工具。
+</div>
+
+<label>華語生詞</label>
+<input
+id="word"
+placeholder="例如：喝水、買東西、跑步、開心"
+>
+
+<label>拼音（選填）</label>
+<input
+id="pinyin"
+placeholder="例如：hē shuǐ"
+>
+
+<label>生詞意思</label>
+<textarea
+id="meaning"
+placeholder="例如：喝水是把水喝進嘴巴裡。"
+></textarea>
+
+<label>學生程度</label>
+<select id="level">
+<option>初級 A1</option>
+<option>初級 A2</option>
+<option>中級 B1</option>
+<option>中級 B2</option>
+<option>高級 C1</option>
+</select>
+
+<label>素材類型</label>
+<select id="type">
+<option value="圖片">AI 圖片</option>
+<option value="影片">AI 影片</option>
+</select>
+
+<label>圖片／影片風格</label>
+<select id="style">
+<option>irasutoya 日系簡約教學插畫風格</option>
+<option>可愛卡通風格</option>
+<option>兒童繪本風格</option>
+<option>真實生活攝影風格</option>
+<option>扁平化教育插畫風格</option>
+<option>3D 卡通動畫風格</option>
+</select>
+
+<label>教學情境</label>
+<textarea
+id="scene"
+placeholder="例如：一位學生在便利商店買水，打開瓶蓋喝水。"
+></textarea>
+
+<label>人物設定</label>
+<input
+id="person"
+placeholder="例如：一位年輕男學生"
+>
+
+<label>背景設定</label>
+<input
+id="background"
+placeholder="例如：便利商店、教室、公園、餐廳"
+>
+
+<label>其他要求</label>
+<textarea
+id="extra"
+placeholder="例如：畫面簡單、動作清楚、適合初級華語學生理解。"
+></textarea>
+
+<button onclick="generate()">
+✨ 產生 AI 圖片／影片提示詞
+</button>
+
+<button class="secondary" onclick="copyResult()">
+📋 複製提示詞
+</button>
+
+<div id="result">
+生成的提示詞會顯示在這裡。
+</div>
+
+</div>
+
+<script>
+
+function generate() {
+
+  const word = document.getElementById("word").value.trim();
+  const pinyin = document.getElementById("pinyin").value.trim();
+  const meaning = document.getElementById("meaning").value.trim();
+  const level = document.getElementById("level").value;
+  const type = document.getElementById("type").value;
+  const style = document.getElementById("style").value;
+  const scene = document.getElementById("scene").value.trim();
+  const person = document.getElementById("person").value.trim();
+  const background = document.getElementById("background").value.trim();
+  const extra = document.getElementById("extra").value.trim();
+
+  if (!word) {
+    alert("請輸入華語生詞！");
+    return;
+  }
+
+  const mediaInstruction = type === "圖片"
+    ? `
+請製作一張清晰的教學圖片。
+畫面比例為 4:3。
+主體明確，避免過多背景裝飾。
+人物動作及物品必須容易辨認。
+`
+    : `
+請製作一段約 5 至 8 秒的教學短影片。
+畫面比例為 16:9。
+人物動作自然，情境容易理解。
+鏡頭穩定，避免不必要的場景切換。
+`;
+
+  const prompt = `
+你是一位專業的華語教學視覺設計師。
+
+請根據以下資料製作 ${type}，
+協助第二語言華語學習者理解生詞。
+
+【一、生詞資料】
+
+生詞：${word}
+
+拼音：${pinyin || "請提供正確拼音"}
+
+詞語意思：${meaning || "請根據生詞設計適當的生活情境"}
+
+學生程度：${level}
+
+【二、視覺設計】
+
+風格：${style}
+
+人物：${person || "適合情境的人物"}
+
+背景：${background || "簡單自然的生活場景"}
+
+【三、情境內容】
+
+${scene || "請自行設計一個能清楚表現生詞意思的情境。"}
+
+【四、製作要求】
+
+${mediaInstruction}
+
+1. 圖像內容必須符合生詞的真正意思。
+2. 人物動作清楚自然。
+3. 不要出現錯誤的物品或動作。
+4. 畫面簡單，避免視覺干擾。
+5. 適合 ${level} 華語學習者理解。
+6. 不要使用錯誤的中文字。
+7. 不要讓圖片出現無意義文字。
+8. 確保視覺情境能幫助學生理解詞義。
+
+【五、其他要求】
+
+${extra || "請以教學清晰度為主要設計原則。"}
+
+請產生高品質、適合華語課堂使用的視覺教材。
+`;
+
+  document.getElementById("result").textContent = prompt;
+
+}
+
+async function copyResult() {
+
+  const result = document.getElementById("result").textContent;
+
+  if (result.includes("生成的提示詞會顯示在這裡")) {
+    alert("請先產生提示詞！");
+    return;
+  }
+
+  try {
+    await navigator.clipboard.writeText(result);
+    alert("提示詞已成功複製！");
+  } catch (error) {
+    alert("複製失敗，請手動選取文字複製。");
+  }
+
+}
+
+</script>
+
+</body>
+</html>
