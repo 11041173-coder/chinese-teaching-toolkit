@@ -1,0 +1,286 @@
+
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>華語句型練習單生成器</title>
+<style>
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 25px;
+  font-family: Arial, "Microsoft JhengHei", sans-serif;
+  background: #f3f6fb;
+  color: #263445;
+}
+.container {
+  max-width: 850px;
+  margin: auto;
+  background: white;
+  padding: 30px;
+  border-radius: 16px;
+  box-shadow: 0 4px 18px #00000010;
+}
+h1 { color: #315b91; }
+.subtitle { color: #66758a; line-height: 1.7; }
+label {
+  display: block;
+  margin-top: 16px;
+  font-weight: bold;
+}
+input, select, textarea {
+  width: 100%;
+  padding: 11px;
+  margin-top: 7px;
+  border: 1px solid #ccd5e0;
+  border-radius: 8px;
+  font-size: 15px;
+}
+textarea { min-height: 75px; resize: vertical; }
+button {
+  border: 0;
+  border-radius: 8px;
+  padding: 12px 18px;
+  margin: 18px 8px 0 0;
+  background: #315b91;
+  color: white;
+  font-size: 15px;
+  cursor: pointer;
+}
+button:hover { background: #23436c; }
+.secondary { background: #68788c; }
+#result {
+  margin-top: 25px;
+  padding: 22px;
+  border: 1px solid #d9e2ed;
+  border-radius: 10px;
+  line-height: 1.9;
+}
+.question { margin: 12px 0; }
+.answer { color: #28734b; }
+@media print {
+  body { background: white; padding: 0; }
+  .container { box-shadow: none; max-width: 100%; }
+  .form-area, .buttons, .subtitle { display: none; }
+  #result { border: none; }
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+  <h1>華語句型練習單生成器</h1>
+  <p class="subtitle">
+    輸入教學句型，快速設計填空、句子重組與造句練習，
+    幫助華語學習者從理解語法進一步練習實際運用。
+  </p>
+
+  <div class="form-area">
+    <label>1. 教學句型</label>
+    <input id="grammar" placeholder="例如：因為……所以……">
+
+    <label>2. 學生程度</label>
+    <select id="level">
+      <option>A1 初級入門</option>
+      <option selected>A2 初級</option>
+      <option>B1 中級</option>
+      <option>B2 中高級</option>
+    </select>
+
+    <label>3. 學生母語（選填）</label>
+    <input id="language" placeholder="例如：越南語、英文、日語">
+
+    <label>4. 練習主題</label>
+    <select id="topic">
+      <option>日常生活</option>
+      <option>飲食與購物</option>
+      <option>學校生活</option>
+      <option>交通與旅遊</option>
+      <option>工作與職場</option>
+      <option>自訂主題</option>
+    </select>
+
+    <label>5. 題目數量</label>
+    <select id="count">
+      <option value="3">每種題型 3 題</option>
+      <option value="5" selected>每種題型 5 題</option>
+      <option value="8">每種題型 8 題</option>
+    </select>
+
+    <label>6. 教師補充說明（選填）</label>
+    <textarea id="notes" placeholder="例如：學生常常忘記使用「所以」，請加強因果關係練習。"></textarea>
+
+    <button onclick="generate()">產生練習單</button>
+    <button class="secondary" onclick="copyPrompt()">複製 AI 設計提示詞</button>
+  </div>
+
+  <div id="result">
+    <p>請先填寫上方資料，再按「產生練習單」。</p>
+  </div>
+
+  <div class="buttons">
+    <button onclick="window.print()">列印／儲存 PDF</button>
+    <button class="secondary" onclick="copyWorksheet()">複製練習單文字</button>
+  </div>
+</div>
+
+<script>
+let currentWorksheet = "";
+
+function escapeHTML(value) {
+  return String(value).replace(/[&<>"']/g, function(char) {
+    return {
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#39;"
+    }[char];
+  });
+}
+
+function getData() {
+  return {
+    grammar: document.getElementById("grammar").value.trim(),
+    level: document.getElementById("level").value,
+    language: document.getElementById("language").value.trim(),
+    topic: document.getElementById("topic").value,
+    count: Number(document.getElementById("count").value),
+    notes: document.getElementById("notes").value.trim()
+  };
+}
+
+function generate() {
+  const d = getData();
+
+  if (!d.grammar) {
+    alert("請先輸入教學句型！");
+    return;
+  }
+
+  const grammar = escapeHTML(d.grammar);
+  const count = d.count;
+
+  let fillQuestions = "";
+  let reorderQuestions = "";
+  let speakingQuestions = "";
+
+  for (let i = 1; i <= count; i++) {
+    fillQuestions += `
+      <div class="question">
+        ${i}. ______________________________________________
+      </div>`;
+
+    reorderQuestions += `
+      <div class="question">
+        ${i}. ______________________________________________
+      </div>`;
+
+    speakingQuestions += `
+      <div class="question">
+        ${i}. 請使用「${grammar}」造句：<br>
+        ______________________________________________
+      </div>`;
+  }
+
+  const html = `
+    <h2>華語句型練習單</h2>
+    <p>姓名：____________　日期：____________</p>
+    <p><strong>句型：</strong>${grammar}</p>
+    <p><strong>程度：</strong>${escapeHTML(d.level)}</p>
+    <p><strong>主題：</strong>${escapeHTML(d.topic)}</p>
+    <hr>
+
+    <h3>一、填空練習</h3>
+    <p>請根據句意，使用指定句型完成句子。</p>
+    ${fillQuestions}
+
+    <hr>
+    <h3>二、句子重組</h3>
+    <p>請將打亂的詞語重新排列，組成正確的句子。</p>
+    ${reorderQuestions}
+
+    <hr>
+    <h3>三、自由造句</h3>
+    <p>請使用指定句型，依照自己的生活經驗造句。</p>
+    ${speakingQuestions}
+
+    <hr>
+    <h3>四、教師參考答案</h3>
+    <p>本工具目前提供題目架構。請依照實際題目補充正確答案，
+    並確認句型使用是否自然。</p>
+    <p>教師補充：${escapeHTML(d.notes || "無")}</p>
+    <p><em>提醒：此練習單為教學初稿，教師請依學生程度調整題目與答案。</em></p>
+  `;
+
+  currentWorksheet = html;
+  document.getElementById("result").innerHTML = html;
+}
+
+function makePrompt() {
+  const d = getData();
+
+  if (!d.grammar) {
+    alert("請先輸入教學句型！");
+    return "";
+  }
+
+  return `你是一位專業的華語教師，請設計一份華語句型練習單。
+
+教學句型：${d.grammar}
+學生程度：${d.level}
+學生母語：${d.language || "未指定"}
+練習主題：${d.topic}
+每種題型題數：${d.count}
+教師補充：${d.notes || "無"}
+
+請設計以下內容：
+1. 填空練習：${d.count}題。
+2. 句子重組：${d.count}題，請提供打亂的詞語。
+3. 自由造句：${d.count}題。
+4. 完整參考答案與簡短解析。
+
+設計要求：
+- 符合指定程度的詞彙與語法。
+- 使用自然、正確的繁體中文。
+- 題目情境貼近日常生活。
+- 避免答案不唯一或題意模糊。
+- 確認每題都能練習指定句型。
+- 將學生作答區與教師答案分開。
+- 不要只提供空白題目模板，必須提供實際題目。`;
+}
+
+async function copyPrompt() {
+  const prompt = makePrompt();
+  if (!prompt) return;
+
+  try {
+    await navigator.clipboard.writeText(prompt);
+    alert("AI 設計提示詞已複製！");
+  } catch (error) {
+    alert("無法自動複製，請手動複製提示詞。");
+  }
+}
+
+async function copyWorksheet() {
+  if (!currentWorksheet) {
+    alert("請先產生練習單！");
+    return;
+  }
+
+  const temp = document.createElement("div");
+  temp.innerHTML = currentWorksheet;
+  const text = temp.innerText;
+
+  try {
+    await navigator.clipboard.writeText(text);
+    alert("練習單文字已複製！");
+  } catch (error) {
+    alert("複製失敗，請使用列印功能。");
+  }
+}
+</script>
+
+</body>
+</html>
